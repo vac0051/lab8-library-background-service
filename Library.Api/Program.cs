@@ -1,4 +1,5 @@
 ﻿using Library.Api;
+using Library.Api.BackgroundServices;
 using Library.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,7 @@ var databaseProvider = (builder.Configuration["DatabaseProvider"] ?? "Sqlite").T
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddHostedService<PeriodicReportBackgroundService>();
 builder.Services.AddDbContext<LibraryContext>(options =>
 {
     if (databaseProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
