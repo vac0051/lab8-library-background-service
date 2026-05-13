@@ -1,6 +1,5 @@
-﻿using System.Text;
+using System.Text;
 using Library.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace Library.Api.BackgroundServices;
 
@@ -70,11 +69,14 @@ public sealed class PeriodicReportBackgroundService : BackgroundService
     private async Task ExecutePeriodicTaskAsync(string fullPath, CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<LibraryContext>();
+        
+        var bookRepo = scope.ServiceProvider.GetRequiredService<BookRepository>();
+        var authorRepo = scope.ServiceProvider.GetRequiredService<AuthorRepository>();
+        var genreRepo = scope.ServiceProvider.GetRequiredService<GenreRepository>();
 
-        var booksCount = await context.Books.CountAsync(cancellationToken);
-        var authorsCount = await context.Authors.CountAsync(cancellationToken);
-        var genresCount = await context.Genres.CountAsync(cancellationToken);
+        var booksCount = await bookRepo.GetCountAsync(cancellationToken);
+        var authorsCount = await authorRepo.GetCountAsync(cancellationToken);
+        var genresCount = await genreRepo.GetCountAsync(cancellationToken);
 
         var message = $"TICK  {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz} | books={booksCount}, authors={authorsCount}, genres={genresCount}";
 
